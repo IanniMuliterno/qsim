@@ -54,6 +54,10 @@ TYPED_TEST(SimulatorBasicTest, ApplyGate1) {
   TestApplyGate1(Factory<TypeParam>());
 }
 
+TYPED_TEST(SimulatorBasicTest, ApplyGateKnownMatrix) {
+  TestApplyGateKnownMatrix(Factory<TypeParam>());
+}
+
 TYPED_TEST(SimulatorBasicTest, ApplyGate2) {
   TestApplyGate2(Factory<TypeParam>());
 }

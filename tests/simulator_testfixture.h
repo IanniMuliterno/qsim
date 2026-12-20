@@ -73,6 +73,42 @@ void TestApplyGate1(const Factory& factory) {
   }
 }
 
+// Builds a Bell state from |00> using explicit known matrices:
+// Hadamard on qubit 0, then CNOT with qubit 0 as control and qubit 1 as
+// target. The expected amplitudes are (1/sqrt(2), 0, 0, 1/sqrt(2)).
+template <typename Factory>
+void TestApplyGateKnownMatrix(const Factory& factory) {
+  using Simulator = typename Factory::Simulator;
+  using StateSpace = typename Simulator::StateSpace;
+  using fp_type = typename StateSpace::fp_type;
+
+  StateSpace state_space = factory.CreateStateSpace();
+  Simulator simulator = factory.CreateSimulator();
+
+  auto state = state_space.Create(2);
+  state_space.SetStateZero(state);
+
+  const fp_type h = 1 / std::sqrt(fp_type{2});
+  const fp_type hadamard[] = {h, 0, h, 0, h, 0, -h, 0};
+  simulator.ApplyGate({0}, hadamard, state);
+
+  const fp_type cnot[] = {
+      1, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 1, 0,
+      0, 0, 0, 0, 1, 0, 0, 0,
+      0, 0, 1, 0, 0, 0, 0, 0,
+  };
+  simulator.ApplyGate({0, 1}, cnot, state);
+
+  const std::complex<fp_type> expected[] = {
+      {h, 0}, {0, 0}, {0, 0}, {h, 0}};
+  for (unsigned i = 0; i < 4; ++i) {
+    auto ampl = state_space.GetAmpl(state, i);
+    EXPECT_NEAR(std::real(ampl), std::real(expected[i]), 1e-6);
+    EXPECT_NEAR(std::imag(ampl), std::imag(expected[i]), 1e-6);
+  }
+}
+
 template <typename Factory>
 void TestApplyGate2(const Factory& factory) {
   unsigned num_qubits = 2;
